@@ -33,6 +33,19 @@
   // Pixel laadt direct (cookiebanner verwijderd op verzoek van Lars, 17 nov 2026).
   if (RG.pixel) loadPixel();
 
+  // clarity-2911: bovenkant per ad. utm_content met appels/pommes/äpfel → appel-kop en -beeld; rijm/reim/rime → rijm-kop.
+  (function () {
+    var th = RG.themes, c = (params.get('utm_content') || '').toLowerCase();
+    if (!th || !c || !document.querySelector('.hero h1')) return;
+    var k = /appel|pomme|apfel|aepfel|apple/.test(c) ? 'appels' : /rijm|reim|rime|rhym|bateau|maison|poisson|gateau|g%c3%a2teau/.test(c) ? 'rijm' : '';
+    if (!k || !th[k]) return;
+    document.documentElement.classList.add('hero-' + k);
+    var h = document.querySelector('.hero h1'), tg = document.querySelector('.hero .tagline');
+    h.textContent = th[k].h1; if (tg) tg.textContent = th[k].tagline;
+    var img = document.querySelector('.hero-bg img'), src = '/assets/img/hero-' + (k === 'rijm' ? 'klanken' : 'appels') + '.webp';
+    if (img) { img.srcset = ''; img.src = src; img.style.objectPosition = '60% 40%'; document.querySelectorAll('.hero-bg source').forEach(function (s) { s.srcset = src; }); }
+  })();
+
   // 3. App Store-links: campagne meegeven (ct, max 40 tekens) zodat App Store Connect
   //    downloads, proeven en opbrengst per advertentie toont. Advertentienaam (utm_content,
   //    bv. "RG | 24 rijmt-dat | 9x16 | boost") wordt "24-rijmt-dat-9x16-boost".

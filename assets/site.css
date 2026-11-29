@@ -491,3 +491,7 @@ img.gift-box { width: 140px; height: auto; font-size: 0; filter: drop-shadow(0 1
 @media (max-width: 899px) { .hero-copy .cta-note { order: 4; } }
 .mid-cta { margin-top: 26px; text-align: center; }
 .mid-cta .cta-wrap { justify-content: center; }
+
+/* clarity-2911: cadeaulabel is nu een link naar de App Store */
+a.hero-trial { text-decoration: none; cursor: pointer; }
+a.hero-trial::after { content: ' ›'; }

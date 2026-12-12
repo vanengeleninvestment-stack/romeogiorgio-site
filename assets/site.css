@@ -495,3 +495,10 @@ img.gift-box { width: 140px; height: auto; font-size: 0; filter: drop-shadow(0 1
 /* clarity-2911: cadeaulabel is nu een link naar de App Store */
 a.hero-trial { text-decoration: none; cursor: pointer; }
 a.hero-trial::after { content: ' ›'; }
+
+/* herkenning-1212: advertentiescène bovenaan voor ad-bezoekers op telefoon */
+.hero-vid { display: none; }
+@media (max-width: 899px) {
+  html.hero-video .hero-bg img { display: none; }
+  html.hero-video .hero-vid { display: block; width: 100%; height: min(38vh, 340px); object-fit: cover; object-position: 50% 48%; background: #cfe8f6; }
+}

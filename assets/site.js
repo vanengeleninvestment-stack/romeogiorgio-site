@@ -44,12 +44,14 @@
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.poster = '/assets/video/hero/ad-' + n + '.jpg'; v.src = '/assets/video/hero/ad-' + n + '.mp4';
     bg.appendChild(v); document.documentElement.classList.add('hero-video');
+    if (n === '24') { var h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = 'Kat… hoed… rijmt dat? 🎵'; }
     var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
   })();
 
   // clarity-2911: bovenkant per ad. utm_content met appels/pommes/äpfel → appel-kop en -beeld; rijm/reim/rime → rijm-kop.
   (function () {
     var th = RG.themes, c = (params.get('utm_content') || '').toLowerCase();
+    if (document.documentElement.classList.contains('hero-video')) return; // herkenning-1212 regelt de kop zelf
     if (!th || !c || !document.querySelector('.hero h1')) return;
     var k = /appel|pomme|apfel|aepfel|apple/.test(c) ? 'appels' : /rijm|reim|rime|rhym|bateau|maison|poisson|gateau|g%c3%a2teau/.test(c) ? 'rijm' : '';
     if (!k || !th[k]) return;

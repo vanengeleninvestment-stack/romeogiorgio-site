@@ -33,6 +33,20 @@
   // Pixel laadt direct (cookiebanner verwijderd op verzoek van Lars, 17 nov 2026).
   if (RG.pixel) loadPixel();
 
+  // herkenning-1212: wie via een advertentie komt (telefoon, NL), ziet bovenaan dezelfde scène als in de ad.
+  (function () {
+    if (!fromAd || RG.lang !== 'nl' || !window.matchMedia('(max-width: 899px)').matches) return;
+    var bg = document.querySelector('.hero-bg'); if (!bg) return;
+    var c = (params.get('utm_content') || '').toLowerCase();
+    var n = /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : '27';
+    var v = document.createElement('video');
+    v.className = 'hero-vid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.poster = '/assets/video/hero/ad-' + n + '.jpg'; v.src = '/assets/video/hero/ad-' + n + '.mp4';
+    bg.appendChild(v); document.documentElement.classList.add('hero-video');
+    var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+  })();
+
   // clarity-2911: bovenkant per ad. utm_content met appels/pommes/äpfel → appel-kop en -beeld; rijm/reim/rime → rijm-kop.
   (function () {
     var th = RG.themes, c = (params.get('utm_content') || '').toLowerCase();

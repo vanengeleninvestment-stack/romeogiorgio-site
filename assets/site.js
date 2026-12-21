@@ -38,13 +38,15 @@
     if (!fromAd || RG.lang !== 'nl' || !window.matchMedia('(max-width: 899px)').matches) return;
     var bg = document.querySelector('.hero-bg'); if (!bg) return;
     var c = (params.get('utm_content') || '').toLowerCase();
-    var n = /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : '27';
+    // 21 dec: ad 45 (dag1-dag14, tellen) en ad 46 (beer-rijmt) eerst; "beer" alleen telt niet, alleen "beer-rijmt".
+    var n = /(^|\D)45(\D|$)|dag1(\D|$)/.test(c) ? '45' : /(^|\D)46(\D|$)|beer-rijmt/.test(c) ? '46' : /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : '27';
+    var kop = { '24': 'Kat… hoed… rijmt dat? 🎵', '45': 'Dag 1: tot 10. Dag 14: tot 1.000.', '46': 'Beer… ? Wat rijmt erop? 🐻' }[n];
     var v = document.createElement('video');
     v.className = 'hero-vid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.poster = '/assets/video/hero/ad-' + n + '.jpg'; v.src = '/assets/video/hero/ad-' + n + '.mp4';
     bg.appendChild(v); document.documentElement.classList.add('hero-video');
-    if (n === '24') { var h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = 'Kat… hoed… rijmt dat? 🎵'; }
+    if (kop) { var h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = kop; }
     var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
   })();
 

@@ -4,9 +4,11 @@
   var params = new URLSearchParams(location.search);
 
   // 1. Taal: eerste bezoek aan de NL-hoofdpagina met een andere browsertaal → doorsturen.
+  // snelheid-2312: nieuwe pagina's doen dit al in de head (RG.early); oude pagina's nog hier.
+  if (RG.redirect) return;
   var chosen = store('rg-lang');
   var fromAd = params.has('utm_source') || params.has('fbclid');
-  if (!chosen && !fromAd && RG.lang === 'nl' && location.pathname === '/' && !params.has('stay')) {
+  if (!RG.early && !chosen && !fromAd && RG.lang === 'nl' && location.pathname === '/' && !params.has('stay')) {
     var nav = (navigator.languages || [navigator.language || 'nl']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
     var first = nav.find(function (l) { return RG.paths[l]; });
     if (first && first !== 'nl') { location.replace(RG.paths[first] + location.search); return; }
@@ -25,6 +27,7 @@
   function loadPixel() {
     if (!RG.pixel || pixelOn) return;
     pixelOn = true;
+    if (RG.pixelEarly) return; // snelheid-2312: pixel + PageView al gestart in de head
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     window.fbq('init', RG.pixel);
     window.fbq('track', 'PageView');
@@ -38,16 +41,19 @@
     if (!fromAd || RG.lang !== 'nl' || !window.matchMedia('(max-width: 899px)').matches) return;
     var bg = document.querySelector('.hero-bg'); if (!bg) return;
     var c = (params.get('utm_content') || '').toLowerCase();
-    // 21 dec: ad 45 (dag1-dag14, tellen) en ad 46 (beer-rijmt) eerst; "beer" alleen telt niet, alleen "beer-rijmt".
-    var n = /(^|\D)45(\D|$)|dag1(\D|$)/.test(c) ? '45' : /(^|\D)46(\D|$)|beer-rijmt/.test(c) ? '46' : /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : '27';
+    // 21 dec (snelheid-2312: nieuwe pagina's kiezen al in de head → RG.adHero): ad 45 (dag1-dag14, tellen) en ad 46 (beer-rijmt) eerst; "beer" alleen telt niet, alleen "beer-rijmt".
+    var n = RG.adHero || (/(^|\D)45(\D|$)|dag1(\D|$)/.test(c) ? '45' : /(^|\D)46(\D|$)|beer-rijmt/.test(c) ? '46' : /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : '27');
     var kop = { '24': 'Kat… hoed… rijmt dat? 🎵', '45': 'Dag 1: tot 10. Dag 14: tot 1.000.', '46': 'Beer… ? Wat rijmt erop? 🐻' }[n];
     var v = document.createElement('video');
-    v.className = 'hero-vid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.className = 'hero-vid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-    v.poster = '/assets/video/hero/ad-' + n + '.jpg'; v.src = '/assets/video/hero/ad-' + n + '.mp4';
+    v.poster = '/assets/video/hero/ad-' + n + '.jpg';
     bg.appendChild(v); document.documentElement.classList.add('hero-video');
     if (kop) { var h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = kop; }
-    var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+    // snelheid-2312: de clip pas laden als de pagina (en de pixel) geladen is; tot dan staat de poster.
+    var go = function () { v.src = '/assets/video/hero/ad-' + n + '.mp4'; var pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); };
+    var started = false, once = function () { if (!started) { started = true; go(); } };
+    if (document.readyState === 'complete') setTimeout(once, 0); else { window.addEventListener('load', once); setTimeout(once, 3500); }
   })();
 
   // clarity-2911: bovenkant per ad. utm_content met appels/pommes/äpfel → appel-kop en -beeld; rijm/reim/rime → rijm-kop.
@@ -135,7 +141,7 @@
       ents.forEach(function (en) {
         var v = en.target;
         if (en.isIntersecting) {
-          if (!v.src) v.src = v.dataset.src;
+          if (!v.src) { if (v.dataset.poster) v.poster = v.dataset.poster; v.src = v.dataset.src; }
           var p = v.play(); if (p && p.catch) p.catch(function () {});
         } else if (v.src) v.pause();
       });

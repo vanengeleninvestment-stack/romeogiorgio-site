@@ -502,3 +502,8 @@ a.hero-trial::after { content: ' ›'; }
   html.hero-video .hero-bg img { display: none; }
   html.hero-video .hero-vid { display: block; width: 100%; height: min(38vh, 340px); object-fit: cover; object-position: 50% 48%; background: #cfe8f6; }
 }
+
+/* snelheid-2312: poster van de ad-clip staat al vóór site.js (gezet in de head), daarna ligt de video erover */
+@media (max-width: 899px) {
+  html.hero-video .hero-bg { min-height: min(38vh, 340px); background: #cfe8f6 var(--adposter, none) 50% 48% / cover no-repeat; }
+}

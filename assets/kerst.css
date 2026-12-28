@@ -30,6 +30,7 @@
 .kerst-form .btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
 .kerst-klein { font-size: .92rem; color: var(--ink-soft); margin: 0; }
 .kerst .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.kerst-dank { scroll-margin-top: 84px; }
 .kerst-dank:focus { outline: none; }
 .kerst-dank .groot { font: 600 1.25rem/1.35 var(--head); }
 .kerst-dank .volg { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }

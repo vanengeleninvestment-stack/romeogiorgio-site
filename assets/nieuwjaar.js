@@ -14,6 +14,15 @@
   a.addEventListener('click', function () {
     if (geteld) return; geteld = true;
     var d = { content_name: 'nieuwjaar-2027', content_category: ct }; if (/^[A-Z]{2}$/.test(land)) d.country = land;
-    if (window.fbq) window.fbq('track', 'CompleteRegistration', d);
+    // Pixel klaar: gewoon melden. Nog niet geladen (snelle tik, traag net): zelf versturen, anders gaat de melding verloren zodra de App Store opent.
+    var id = (window.RG || {}).pixel, f = window.fbq, klaar = false;
+    try { klaar = !!(f && f.callMethod && f.instance.configsLoaded[id]); } catch (e) {}
+    if (klaar || !id || !navigator.sendBeacon) { if (f) f('track', 'CompleteRegistration', d); return; }
+    var b = new FormData(), nu = Date.now(), k = function (n) { return (document.cookie.match('(?:^|; )' + n + '=([^;]+)') || [])[1]; };
+    var fbc = k('_fbc') || (p.get('fbclid') && 'fb.1.' + nu + '.' + p.get('fbclid')), fbp = k('_fbp');
+    b.append('id', id); b.append('ev', 'CompleteRegistration'); b.append('dl', location.href); b.append('rl', document.referrer); b.append('if', 'false'); b.append('ts', nu); b.append('v', '2.9'); b.append('r', 'stable'); b.append('rqm', 'SB');
+    for (var x in d) b.append('cd[' + x + ']', d[x]);
+    if (fbc) b.append('fbc', fbc); if (fbp) b.append('fbp', fbp);
+    navigator.sendBeacon('https://www.facebook.com/tr/', b);
   });
 })();

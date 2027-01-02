@@ -7,7 +7,8 @@
   // snelheid-2312: nieuwe pagina's doen dit al in de head (RG.early); oude pagina's nog hier.
   if (RG.redirect) return;
   var chosen = store('rg-lang');
-  var fromAd = params.has('utm_source') || params.has('fbclid');
+  // route-0201: bezoekers van Instagram (link in bio) zijn gewone bezoekers; alleen betaalde advertenties tellen als ad.
+  var fromAd = params.has('utm_source') && params.get('utm_medium') !== 'social' && !/link_in_bio/.test(params.get('utm_content') || '');
   if (!RG.early && !chosen && !fromAd && RG.lang === 'nl' && location.pathname === '/' && !params.has('stay')) {
     var nav = (navigator.languages || [navigator.language || 'nl']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
     var first = nav.find(function (l) { return RG.paths[l]; });
@@ -42,14 +43,15 @@
     var bg = document.querySelector('.hero-bg'); if (!bg) return;
     var c = (params.get('utm_content') || '').toLowerCase();
     // 21 dec (snelheid-2312: nieuwe pagina's kiezen al in de head → RG.adHero): ad 45 (dag1-dag14, tellen) en ad 46 (beer-rijmt) eerst; "beer" alleen telt niet, alleen "beer-rijmt".
-    var n = RG.adHero || (/(^|\D)45(\D|$)|dag1(\D|$)/.test(c) ? '45' : /(^|\D)46(\D|$)|beer-rijmt/.test(c) ? '46' : /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : '27');
-    var kop = { '24': 'Kat… hoed… rijmt dat? 🎵', '45': 'Dag 1: tot 10. Dag 14: tot 1.000.', '46': 'Beer… ? Wat rijmt erop? 🐻' }[n];
+    var n = RG.adHero || (/(^|\D)45(\D|$)|dag1(\D|$)/.test(c) ? '45' : /(^|\D)46(\D|$)|beer-rijmt/.test(c) ? '46' : /(^|\D)24(\D|$)|kat|hoed/.test(c) ? '24' : /(^|\D)27(\D|$)|muis/.test(c) ? '27' : '');
+    if (!n) return; // advertentie zonder eigen scène: gewone bovenkant met het spel
+    var kop = { '24': 'Kat… hoed… rijmt dat? 🎵', '45': 'Dag 1: tot 10. Dag 14: tot 1.000.', '46': 'Beer… ? Wat rijmt erop? 🐻', '27': 'Muis… huis… rijmt dat? 🏠' }[n];
     var v = document.createElement('video');
     v.className = 'hero-vid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.poster = '/assets/video/hero/ad-' + n + '.jpg';
     bg.appendChild(v); document.documentElement.classList.add('hero-video');
-    if (kop) { var h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = kop; }
+    if (kop) { var h1 = document.querySelector('.hero h1'); if (h1) h1.textContent = kop; var tl = document.querySelector('.hero .tagline'); if (tl) tl.textContent = 'Klanken, rijmen en tellen oefenen, als spelletje'; }
     // snelheid-2312: de clip pas laden als de pagina (en de pixel) geladen is; tot dan staat de poster.
     var go = function () { v.src = '/assets/video/hero/ad-' + n + '.mp4'; var pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); };
     var started = false, once = function () { if (!started) { started = true; go(); } };

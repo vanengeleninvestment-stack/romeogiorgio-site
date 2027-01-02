@@ -507,3 +507,22 @@ a.hero-trial::after { content: ' ›'; }
 @media (max-width: 899px) {
   html.hero-video .hero-bg { min-height: min(38vh, 340px); background: #cfe8f6 var(--adposter, none) 50% 48% / cover no-repeat; }
 }
+
+/* route-0201: appnaam naast het logo, echt spelscherm, één knop met de prijs eronder (ja Lars 2 jan 2027) */
+.naam { display: flex; flex-direction: column; line-height: 1.12; margin-right: auto; font-family: var(--head); color: var(--ink); }
+.naam b { font-size: 1.38rem; font-weight: 700; white-space: nowrap; }
+.naam span { font-size: .86rem; font-weight: 600; opacity: .85; white-space: nowrap; }
+.prijs { font: 600 1rem/1.35 var(--head); color: var(--ink); margin: 10px 0 12px; text-wrap: balance; }
+.prijs small { display: block; font: 400 .9rem/1.4 var(--body, inherit); color: var(--ink-soft); margin-top: 3px; text-wrap: balance; }
+.btn .apple { width: 20px; height: 24px; flex: none; }
+.is-android .prijs { display: none; }
+@media (max-width: 899px) {
+  html:not(.hero-appels):not(.hero-rijm) .hero-bg img { width: calc(100% - 32px); max-width: 620px; height: auto; margin: 14px auto 0; border: 6px solid #1b2233; border-radius: 20px; box-sizing: border-box; background: #1b2233; object-fit: fill; }
+  .hero-copy h1 { font-size: clamp(1.7rem, 7.6vw, 2.6rem); margin: 2px 0 6px; }
+  .hero-copy .tagline { margin: 0 0 12px; text-wrap: balance; }
+  .hero-copy .cta-wrap { margin: 0; }
+  .hero-copy .btn-main { white-space: nowrap; }
+  .hero-copy .prijs { order: 4; width: 100%; text-align: center; }
+}
+@media (max-width: 359px) { .naam b { font-size: 1.15rem; } .naam span { font-size: .76rem; } .hero-copy .btn-main { font-size: 1.05rem; } }
+@media (min-width: 860px) and (max-width: 1000px) { .nav { gap: 16px; } .nav a { white-space: nowrap; } }

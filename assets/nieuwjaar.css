@@ -16,3 +16,4 @@
 .nj-dicht h2 { text-align: left; font-size: 1.3rem; margin: 0 0 .3em; }
 .nj-dicht section { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0 0; }
 .nj-dicht section p:last-child { margin-bottom: 0; }
+.nj .js-inwissel[hidden] ~ .prijs { display: none; }
